@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planner Mingguan</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F6F5;--sf:#fff;--ink:#16231F;--mu:#5E706A;--ln:#DCE4E1;--ac:#0E7C7B;--acs:#DDF0EE;--onac:#fff;--st:#D99A00;--wn:#B4442E;--wns:#FBE9E5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1513;--sf:#16201D;--ink:#E7F0EC;--mu:#93A59E;--ln:#273632;--ac:#47C2BE;--acs:#16403D;--onac:#0E1513;--st:#F2B93B;--wn:#F08A73;--wns:#3A1F19}}
+:root[data-theme="dark"]{--bg:#0E1513;--sf:#16201D;--ink:#E7F0EC;--mu:#93A59E;--ln:#273632;--ac:#47C2BE;--acs:#16403D;--onac:#0E1513;--st:#F2B93B;--wn:#F08A73;--wns:#3A1F19}
+html{scroll-padding-top:env(safe-area-inset-top,0px);color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 56px}
+h1,h2{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;margin:0}
+h1{font-size:28px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:17px;font-weight:700}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--ln);background:var(--sf);border-radius:10px;min-height:44px;padding:0 14px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.range{color:var(--mu);margin:2px 0 0}
+.nav{display:flex;gap:6px}.nav button{min-width:44px;padding:0 12px}
+.total{margin:16px 0 18px}
+.total p{margin:0 0 6px;color:var(--mu);font-size:14px}
+.bar{height:8px;border-radius:4px;background:var(--ln);overflow:hidden}
+.bar u{display:block;height:100%;background:var(--ac);text-decoration:none;transition:width .25s}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.card.today{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.card.late{border-color:var(--wn);background:var(--wns)}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.hd span{color:var(--mu);font-size:13px}
+.hd .tag{background:var(--ac);color:var(--onac);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;margin-left:8px}
+.hd .mv{min-height:36px;font-size:13px;border-color:var(--wn)}
+ul{list-style:none;margin:0;padding:0}
+.t{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid var(--ln)}
+.t:first-child{border-top:0}
+.chk{width:44px;height:44px;min-height:44px;padding:0;border:0;background:none;flex:none;display:grid;place-items:center}
+.chk i{width:22px;height:22px;border:2px solid var(--mu);border-radius:7px;display:grid;place-items:center;color:transparent;font-style:normal;font-size:14px;font-weight:700}
+.t.done .chk i{background:var(--ac);border-color:var(--ac);color:var(--onac)}
+.tx{flex:1;word-break:break-word}
+.t.done .tx{color:var(--mu);text-decoration:line-through}
+.ic{width:40px;min-height:40px;padding:0;border:0;background:none;color:var(--mu);font-size:18px;flex:none}
+.ic.on{color:var(--st)}
+.mvsel{width:44px;height:40px;min-height:40px;border:0;background:none;color:var(--mu);appearance:none;-webkit-appearance:none;text-align:center;cursor:pointer;font-size:16px;flex:none}
+.mvsel option{color:#000}
+.add{display:flex;gap:8px;margin-top:8px}
+.add input{flex:1;min-width:0;min-height:44px;border:1px solid var(--ln);border-radius:10px;padding:0 12px;background:var(--bg)}
+.add button{background:var(--ac);border-color:var(--ac);color:var(--onac);font-weight:600}
+.empty{color:var(--mu);margin:2px 0 6px;font-size:14px}
+.clr{margin:4px 0 0;width:100%;color:var(--mu)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>Planner Mingguan</h1><p class="range" id="range"></p></div>
+    <div class="nav">
+      <button data-a="prev" aria-label="Minggu sebelumnya">‹</button>
+      <button data-a="now">Hari ini</button>
+      <button data-a="next" aria-label="Minggu berikutnya">›</button>
+    </div>
+  </div>
+  <div class="total"><p id="totalTxt"></p><div class="bar"><u id="totalBar"></u></div></div>
+  <div id="view"></div>
+</main>
+<script>
+var K='planner-v1',DN=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'],MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+var tasks=[];
+try{tasks=JSON.parse(localStorage.getItem(K)||'[]');if(!Array.isArray(tasks))tasks=[]}catch(e){tasks=[]}
+function save(){try{localStorage.setItem(K,JSON.stringify(tasks))}catch(e){}}
+function pad(n){return String(n).padStart(2,'0')}
+function key(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function monday(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+function short(d){return d.getDate()+' '+MON[d.getMonth()]}
+var weekStart=monday(new Date()),todayK=key(new Date());
+function sorted(list){
+  return list.slice().sort(function(a,b){
+    if(a.done!==b.done)return a.done?1:-1;
+    if(!!a.star!==!!b.star)return a.star?-1:1;
+    return a.id<b.id?-1:1;
+  });
+}
+function taskHtml(t,days){
+  var opts='<option value="">⇄</option>'
+    +days.map(function(d,i){return '<option value="'+key(d)+'">'+DN[i]+' '+short(d)+'</option>'}).join('')
+    +'<option value="_">Tanpa tanggal</option>';
+  return '<li class="t'+(t.done?' done':'')+'">'
+    +'<button class="chk" data-a="done" data-id="'+t.id+'" role="checkbox" aria-checked="'+!!t.done+'" aria-label="Selesai: '+esc(t.t)+'"><i>✓</i></button>'
+    +'<span class="tx">'+esc(t.t)+'</span>'
+    +'<button class="ic'+(t.star?' on':'')+'" data-a="star" data-id="'+t.id+'" aria-label="Tandai penting" aria-pressed="'+!!t.star+'">'+(t.star?'★':'☆')+'</button>'
+    +'<select class="mvsel" data-id="'+t.id+'" aria-label="Pindahkan tugas">'+opts+'</select>'
+    +'<button class="ic" data-a="del" data-id="'+t.id+'" aria-label="Hapus tugas">×</button></li>';
+}
+function addHtml(k,ph){
+  return '<div class="add"><input type="text" data-add="'+k+'" placeholder="'+ph+'" aria-label="'+ph+'" maxlength="140"><button data-a="add" data-day="'+k+'">Tambah</button></div>';
+}
+function render(){
+  var days=[];for(var i=0;i<7;i++)days.push(addDays(weekStart,i));
+  var keys=days.map(key);
+  document.getElementById('range').textContent=short(days[0])+' sampai '+short(days[6])+' '+days[6].getFullYear();
+  var wk=tasks.filter(function(t){return keys.indexOf(t.day)>-1});
+  var dn=wk.filter(function(t){return t.done}).length;
+  document.getElementById('totalTxt').textContent=wk.length?dn+' dari '+wk.length+' tugas selesai minggu ini':'Belum ada tugas minggu ini.';
+  document.getElementById('totalBar').style.width=(wk.length?dn/wk.length*100:0)+'%';
+  var h='';
+  var late=tasks.filter(function(t){return !t.done&&t.day&&t.day<todayK});
+  if(late.length){
+    h+='<section class="card late"><div class="hd"><h2>Terlewat</h2><button class="mv" data-a="movelate">Pindah semua ke hari ini</button></div><ul>'
+      +sorted(late).map(function(t){return taskHtml(t,days)}).join('')+'</ul></section>';
+  }
+  days.forEach(function(d,i){
+    var k=keys[i],list=tasks.filter(function(t){return t.day===k}),done=list.filter(function(t){return t.done}).length;
+    h+='<section class="card'+(k===todayK?' today':'')+'"><div class="hd"><h2>'+DN[i]+' '+short(d)+(k===todayK?'<b class="tag">Hari ini</b>':'')+'</h2><span>'+(list.length?done+'/'+list.length:'kosong')+'</span></div>';
+    h+=list.length?'<ul>'+sorted(list).map(function(t){return taskHtml(t,days)}).join('')+'</ul>':'<p class="empty">Belum ada tugas untuk hari ini.</p>';
+    h+=addHtml(k,'Tambah tugas hari '+DN[i])+'</section>';
+  });
+  var inbox=tasks.filter(function(t){return !t.day});
+  h+='<section class="card"><div class="hd"><h2>Tanpa tanggal</h2><span>'+inbox.length+' tugas</span></div>';
+  h+=inbox.length?'<ul>'+sorted(inbox).map(function(t){return taskHtml(t,days)}).join('')+'</ul>':'<p class="empty">Taruh ide dan tugas yang belum punya jadwal di sini.</p>';
+  h+=addHtml('_','Tambah tugas tanpa tanggal')+'</section>';
+  if(tasks.some(function(t){return t.done}))h+='<button class="clr" data-a="clear">Hapus semua tugas yang sudah selesai</button>';
+  document.getElementById('view').innerHTML=h;
+}
+function find(id){for(var i=0;i<tasks.length;i++)if(tasks[i].id===id)return tasks[i]}
+function addTask(k){
+  var inp=document.querySelector('input[data-add="'+k+'"]'),v=inp.value.trim();
+  if(!v){inp.focus();return}
+  tasks.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:v,done:false,star:false,day:k==='_'?'':k});
+  save();render();
+  var n=document.querySelector('input[data-add="'+k+'"]');if(n)n.focus();
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-a]');if(!b)return;
+  var a=b.dataset.a,t=b.dataset.id?find(b.dataset.id):null;
+  if(a==='prev')weekStart=addDays(weekStart,-7);
+  else if(a==='next')weekStart=addDays(weekStart,7);
+  else if(a==='now'){weekStart=monday(new Date());todayK=key(new Date())}
+  else if(a==='add'){addTask(b.dataset.day);return}
+  else if(a==='done'&&t){t.done=!t.done;save()}
+  else if(a==='star'&&t){t.star=!t.star;save()}
+  else if(a==='del'&&t){tasks=tasks.filter(function(x){return x!==t});save()}
+  else if(a==='movelate'){tasks.forEach(function(x){if(!x.done&&x.day&&x.day<todayK)x.day=todayK});save()}
+  else if(a==='clear'){tasks=tasks.filter(function(x){return !x.done});save()}
+  render();
+});
+document.addEventListener('change',function(ev){
+  var s=ev.target.closest('.mvsel');if(!s||!s.value)return;
+  var t=find(s.dataset.id);if(t){t.day=s.value==='_'?'':s.value;save()}
+  render();
+});
+document.addEventListener('keydown',function(ev){
+  if(ev.key==='Enter'&&ev.target.dataset&&ev.target.dataset.add)addTask(ev.target.dataset.add);
+});
+render();
+</script>
+</body>
+</html>
